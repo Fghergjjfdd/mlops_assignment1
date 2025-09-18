@@ -1,0 +1,14 @@
+artifact_uri: file:///C:/Users/Hassan/mlops-assignment-1/mlruns/773505854142903860/e59a3c1c0a2a482a9fa9caa7d36bdd9b/artifacts
+end_time: 1758219390836
+entry_point_name: ''
+experiment_id: '773505854142903860'
+lifecycle_stage: active
+run_id: e59a3c1c0a2a482a9fa9caa7d36bdd9b
+run_name: LogisticRegression
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1758219389574
+status: 3
+tags: []
+user_id: Hassan

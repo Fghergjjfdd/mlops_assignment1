@@ -1,0 +1,111 @@
+import mlflow
+import mlflow.sklearn
+import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
+import os
+from sklearn import datasets
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import (
+    accuracy_score, precision_score, recall_score, f1_score,
+    confusion_matrix, classification_report
+)
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.svm import SVC
+
+# =======================
+# Experiment Setup
+# =======================
+mlflow.set_experiment("Iris_Models")
+
+# Load dataset
+iris = datasets.load_iris()
+X = iris.data
+y = iris.target
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Models to train
+models = {
+    "LogisticRegression": LogisticRegression(max_iter=200),
+    "RandomForest": RandomForestClassifier(n_estimators=100, random_state=42),
+    "SVM": SVC(probability=True)
+}
+
+# Create results directory
+os.makedirs("results", exist_ok=True)
+
+# =======================
+# Training & Logging Loop
+# =======================
+for model_name, model in models.items():
+    with mlflow.start_run(run_name=model_name):
+        print(f"Training {model_name}...")
+        # Train
+        model.fit(X_train, y_train)
+
+        # Predict
+        y_pred = model.predict(X_test)
+
+        # Compute metrics
+        acc = accuracy_score(y_test, y_pred)
+        prec = precision_score(y_test, y_pred, average="macro")
+        rec = recall_score(y_test, y_pred, average="macro")
+        f1 = f1_score(y_test, y_pred, average="macro")
+
+        # Log parameters and metrics
+        mlflow.log_param("model_type", model_name)
+        mlflow.log_metric("accuracy", acc)
+        mlflow.log_metric("precision", prec)
+        mlflow.log_metric("recall", rec)
+        mlflow.log_metric("f1_score", f1)
+
+        # -----------------------
+        # Confusion Matrix Plot
+        # -----------------------
+        cm = confusion_matrix(y_test, y_pred)
+        plt.figure(figsize=(6, 4))
+        sns.heatmap(
+            cm, annot=True, fmt="d",
+            cmap="PuRd",
+            xticklabels=iris.target_names,
+            yticklabels=iris.target_names
+        )
+        plt.title(f"Confusion Matrix - {model_name}")
+        plt.xlabel("Predicted")
+        plt.ylabel("True")
+
+        cm_path = f"results/confusion_matrix_{model_name}.png"
+        plt.savefig(cm_path)
+        plt.close()
+        mlflow.log_artifact(cm_path, artifact_path="confusion_matrices")
+
+        # -----------------------
+        # Classification Report
+        # -----------------------
+        report_dict = classification_report(
+            y_test, y_pred, target_names=iris.target_names, output_dict=True
+        )
+        report_df = pd.DataFrame(report_dict).transpose()
+        report_path = f"results/classification_report_{model_name}.csv"
+        report_df.to_csv(report_path)
+        mlflow.log_artifact(report_path, artifact_path="classification_reports")
+
+        # -----------------------
+        # Log and Register Model
+        # -----------------------
+        try:
+            mlflow.sklearn.log_model(
+                sk_model=model,
+                artifact_path=f"{model_name}_Model",
+                registered_model_name=f"Iris_{model_name}"
+            )
+            print(f"{model_name} registered successfully.")
+        except Exception as e:
+            print(f"Model registration failed: {e}")
+
+print("Training and logging complete! Check MLflow UI at http://127.0.0.1:5000")

@@ -1,0 +1,14 @@
+artifact_uri: file:///C:/Users/Hassan/mlops-assignment-1/mlruns/773505854142903860/99e493a7a4134ba0b0e1f9bd4bc8d705/artifacts
+end_time: 1758217335084
+entry_point_name: ''
+experiment_id: '773505854142903860'
+lifecycle_stage: active
+run_id: 99e493a7a4134ba0b0e1f9bd4bc8d705
+run_name: RandomForest
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1758217334053
+status: 3
+tags: []
+user_id: Hassan
